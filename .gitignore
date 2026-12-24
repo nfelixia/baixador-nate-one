@@ -1,0 +1,9 @@
+app/dados/
+app/dados-err.txt
+app/motor/
+app/motor-novo/
+app/motor-velho/
+__pycache__/
+saida/
+storyboard/
+*.exe

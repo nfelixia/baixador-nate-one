@@ -1,0 +1,11 @@
+BAIXADOR NATE ONE
+
+Abrir: dois cliques em "Baixador NATE ONE.exe". A pasta "app" precisa ficar ao lado dele.
+Usar:  cole o link, confira o preview, escolha vídeo ou música e clique em Baixar.
+
+Um site parou de funcionar? Ajustes > Atualizar o motor.
+Conteúdo que pede login? Entre no site pelo Firefox e ligue a opção em Ajustes.
+Netflix, Spotify e outros serviços com proteção contra cópia (DRM) não funcionam.
+
+Precisa de: Python 3.12, ffmpeg, Node e Edge ou Chrome (já instalados neste computador).
+Baixe só o que for seu ou o que você tiver permissão para usar.

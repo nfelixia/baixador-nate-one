@@ -1,0 +1,6 @@
+Componentes incluídos, cada um com a sua licença:
+yt-dlp (Unlicense) https://github.com/yt-dlp/yt-dlp
+FFmpeg (GPL v3), compilado por Martin Riedl. Código-fonte: https://ffmpeg.org e https://ffmpeg.martin-riedl.de
+Deno (MIT) https://github.com/denoland/deno
+Python (PSF) https://github.com/astral-sh/python-build-standalone
+paper-design/shaders (Apache 2.0) https://github.com/paper-design/shaders

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#121111">
+<title>Baixador NATE ONE</title><link rel="icon" href="icone.ico"><link rel="stylesheet" href="painel.css"><link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="nate" data-theme="dark">
+  <div class="atmos" aria-hidden="true"></div>
+  <div class="fx" aria-hidden="true"><div class="fx-smoke"></div><canvas class="fx-sparks"></canvas></div>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <filter id="bloom" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7"/></filter>
+    <radialGradient id="disc" cx="50%" cy="78%" r="75%"><stop offset="0" stop-color="#3A2230"/><stop offset=".38" stop-color="#16304A"/><stop offset=".72" stop-color="#0B0E14"/><stop offset="1" stop-color="#060607"/></radialGradient>
+  </defs></svg>
+  <div class="app">
+    <div class="scrim" id="scrim"></div>
+    <aside class="side glass" id="side" aria-label="Menu principal">
+      <div class="brand"><svg viewBox="0 0 140 120" aria-hidden="true"><path class="lg1" d="M10 113V48Q10 44 14 41L39 22Q42 20 46 23L112 80V96L94 110Q91 112 87 109L42 70V89Z"/><path fill="#D66B42" d="M82 29L119 3H130V87Q130 90 127 92L107 108V37L82 54Z"/><path class="lg2" d="M10 48Q10 44 14 41L39 22Q42 20 46 23V62L14 42Q10 45 10 48Z"/></svg><b>NATE ONE</b></div>
+      <nav class="navgroup main-nav" id="nav">
+        <button class="nav" data-tela="baixar"><i data-i="baixar"></i>Baixar<span class="count num" id="conta" hidden></span></button>
+        <button class="nav" data-tela="biblioteca"><i data-i="lib"></i>Biblioteca</button>
+        <button class="nav" data-tela="ajustes"><i data-i="cog"></i>Ajustes</button>
+      </nav>
+    </aside>
+    <main class="main">
+      <header class="top glass">
+        <button class="icon-btn menu-btn" id="menu" aria-label="Abrir menu"><i data-i="menu"></i></button>
+        <div class="crumb">Baixador &nbsp;/&nbsp; <strong id="trilha"></strong></div><div class="mob-title" id="trilha2"></div>
+        <button class="icon-btn" id="tema" style="margin-left:auto" aria-label="Alternar tema claro ou escuro"><i data-i="sun"></i></button>
+      </header>
+
+      <section class="tela" id="t-baixar">
+        <div class="head"><div><h1>Baixar</h1><p>Cole o link, escolha vídeo ou música e pronto.</p></div></div>
+        <div class="row2 topo">
+          <form class="glass panel" id="form">
+            <div class="ph"><div><h2>Link</h2><p>YouTube, Instagram, TikTok, X, Facebook, Vimeo, SoundCloud e muitos outros</p></div></div>
+            <div class="campo" id="campo"><i data-i="link"></i><input id="url" type="text" inputmode="url" placeholder="Cole o link aqui" aria-label="Link do vídeo ou da música" autocomplete="off" spellcheck="false"><button type="button" class="btn" id="colar"></button></div>
+            <div id="previa" aria-live="polite"></div>
+            <div class="opc">
+              <div><div class="l">O que baixar</div><div class="seg" id="tipo" role="group" aria-label="O que baixar"><button type="button" data-v="video">Vídeo</button><button type="button" data-v="audio">Música</button></div></div>
+              <div id="g-qual"><div class="l">Qualidade</div><div class="seg" id="qual" role="group" aria-label="Qualidade"><button type="button" data-v="melhor">Melhor</button><button type="button" data-v="1080">1080p</button><button type="button" data-v="720">720p</button><button type="button" data-v="480">480p</button></div></div>
+              <div id="g-fmt" hidden><div class="l">Formato</div><div class="seg" data-aj="audio" role="group" aria-label="Formato da música"><button type="button" data-v="mp3">MP3</button><button type="button" data-v="m4a">M4A</button><button type="button" data-v="wav">WAV</button></div></div>
+            </div>
+            <div class="fim"><button type="button" class="sw" id="lista" role="switch" aria-checked="false"><i></i><span>Baixar a playlist inteira</span></button><button class="btn primary" id="ir" disabled><i data-i="baixar"></i><span>Baixar vídeo</span></button></div>
+          </form>
+          <div class="glass panel agora">
+            <div class="ph"><div><h2>Agora</h2><p id="ag-sub"></p></div></div>
+            <div class="eclipse-wrap"><div class="ecl-box"><div class="ecl-ring" aria-hidden="true"></div>
+              <svg class="eclipse" viewBox="0 0 190 190" aria-hidden="true"><circle cx="95" cy="95" r="68" fill="url(#disc)"/><circle cx="95" cy="95" r="74" fill="none" stroke="var(--line-strong)" stroke-width="7"/><g class="glow"><circle class="rim" cx="95" cy="95" r="74" transform="rotate(-90 95 95)"/></g><circle class="rim" cx="95" cy="95" r="74" transform="rotate(-90 95 95)"/><text id="ag-n" class="num" x="95" text-anchor="middle"></text><text id="ag-t" x="95" y="114" text-anchor="middle"></text></svg></div>
+              <div class="legend"><div>Velocidade<b class="num" id="ag-v"></b></div><div>Tempo restante<b class="num" id="ag-e"></b></div><div>Na fila<b class="num" id="ag-f"></b></div></div></div>
+          </div>
+        </div>
+        <section class="solid tablecard"><div class="ph"><div><h2>Recentes</h2><p>Os últimos arquivos que você baixou</p></div><button class="link" data-tela="biblioteca">Ver biblioteca →</button></div><div class="tab" id="recentes"></div></section>
+      </section>
+
+      <section class="tela" id="t-biblioteca" hidden>
+        <div class="head"><div><h1>Biblioteca</h1><p>Tudo o que você já baixou.</p></div><div class="actions"><button class="btn abre-pasta"><i data-i="pasta"></i>Abrir pasta</button></div></div>
+        <div class="filters"><label class="field"><i data-i="search"></i><input id="busca" placeholder="Buscar pelo nome" aria-label="Buscar pelo nome"></label><div class="seg" id="filtro" role="group" aria-label="Filtro"><button data-v="tudo">Tudo</button><button data-v="video">Vídeos</button><button data-v="audio">Músicas</button><button data-v="erro">Com erro</button></div></div>
+        <section class="solid tablecard"><div class="ph"><div><h2 id="b-tit"></h2><p>Tirar um item daqui não apaga o arquivo do computador</p></div></div><div class="tab" id="todos"></div></section>
+      </section>
+
+      <section class="tela" id="t-ajustes" hidden>
+        <div class="head"><div><h1>Ajustes</h1><p>Vale para todos os próximos downloads.</p></div></div>
+        <div class="aj">
+          <div class="glass panel"><h2>Arquivos</h2>
+            <div class="li"><div>Pasta dos downloads<small id="a-pasta"></small></div><button class="btn sm" id="trocar"><i data-i="pasta"></i>Trocar</button></div>
+            <div class="li"><div>Formato da música<small>MP3 toca em tudo. WAV é para edição</small></div><div class="seg" data-aj="audio" role="group" aria-label="Formato da música"><button data-v="mp3">MP3</button><button data-v="m4a">M4A</button><button data-v="wav">WAV</button></div></div>
+            <div class="li"><div>Capa e nome do artista<small>Gravar dentro do arquivo de música</small></div><button class="sw" data-sw="capa" role="switch" aria-label="Capa e nome do artista"><i></i></button></div></div>
+          <div class="glass panel"><h2>Motor</h2>
+            <div class="li"><div>Atualizar o motor<small>Use quando um site parar de funcionar<span id="a-motor"></span></small></div><button class="btn sm" id="atualizar"><i data-i="re"></i><span>Atualizar</span></button></div>
+            <div class="li"><div>Conteúdo que pede login<small>Usar a sua conta aberta no Firefox</small></div><button class="sw" data-sw="firefox" role="switch" aria-label="Usar a conta do Firefox"><i></i></button></div>
+            <div class="li"><div>Aparência<small>Escuro ou claro</small></div><div class="seg" data-aj="tema" role="group" aria-label="Aparência"><button data-v="dark">Escuro</button><button data-v="light">Claro</button></div></div></div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <div class="toast glass hidden" id="toast" role="status" aria-live="polite"></div>
+</div>
+<script type="module" src="app.js"></script><script type="module" src="fx.js"></script>
+</body></html>

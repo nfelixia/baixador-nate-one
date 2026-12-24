@@ -1,0 +1,47 @@
+name: mac
+on: { push: {}, workflow_dispatch: {} }
+permissions: { contents: read }
+jobs:
+  montar:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash mac/montar.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: instalador, path: saida/pkg/*.pkg, compression-level: 0, retention-days: 7 }
+  testar:
+    needs: montar
+    strategy: { fail-fast: false, matrix: { so: [macos-14, macos-26, macos-15-intel] } }
+    runs-on: ${{ matrix.so }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: instalador }
+      - name: Instalar
+        run: |
+          sw_vers; uname -m; sudo installer -pkg "Instalar-Downloads-da-Mari.pkg" -target /
+          A="/Applications/Downloads da Mari.app"; codesign --verify --deep --strict "$A"; xattr -r "$A" | grep -c quarantine || true
+      - name: Downloads
+        run: python3 mac/testar.py
+      - name: Janela
+        if: always()
+        run: |
+          open -n -a "/Applications/Downloads da Mari.app" --args --foto "$PWD/tela.png"
+          for i in $(seq 40); do [ -f tela.png ] && break; sleep 1; done; ls -la tela.png
+          codesign --verify --deep --strict "/Applications/Downloads da Mari.app"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "tela-${{ matrix.so }}", path: tela.png, retention-days: 7 }
+  publicar:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: testar
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: instalador }
+      - run: gh release create "$GITHUB_REF_NAME" Instalar-Downloads-da-Mari.pkg docs/Tutorial-da-Mari.pdf --title "Downloads da Mari ${GITHUB_REF_NAME#v}" --notes-file docs/notas.md
+        env: { GH_TOKEN: "${{ github.token }}" }
