@@ -1,5 +1,18 @@
 """Testa o programa instalado em um Mac: downloads, preview, cancelar, atualizar e fechar sozinho."""
-import json, os, platform, subprocess, sys, tempfile, time, urllib.request as u
+import http.server, json, os, platform, subprocess, sys, tempfile, threading, time, urllib.request as u
+
+class Lento(http.server.BaseHTTPRequestHandler):
+    """Vídeo falso de 50 MB que chega devagar, para dar tempo de cancelar."""
+    def do_HEAD(self):
+        self.send_response(200); self.send_header("Content-Type", "video/mp4"); self.send_header("Content-Length", str(50 << 20)); self.end_headers()
+    def do_GET(self):
+        self.do_HEAD()
+        try:
+            for _ in range(500): self.wfile.write(b"\0" * (100 << 10)); time.sleep(.1)
+        except OSError: pass
+    def log_message(self, *a): pass
+lento = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Lento); lento.daemon_threads = True
+threading.Thread(target=lento.serve_forever, daemon=True).start()
 R = "/Applications/Downloads da Mari.app/Contents/Resources"
 PY = f"{R}/python-{platform.machine()}/bin/python3.12"
 D, OUT = tempfile.mkdtemp(), tempfile.mkdtemp()
@@ -31,15 +44,16 @@ p("baixar", {"url": S, "tipo": "video"})
 for f in ("mp3", "m4a", "wav"): p("ajustes", {"audio": f}); p("baixar", {"url": S, "tipo": "audio"})
 for i in esperar():
     q = faixas(i.get("arquivo", "")); ok("baixar " + i["formato"], i["estado"] == "pronto" and q, f"{i['erro']} {q}")
+n = sorted(f.rsplit(".", 1)[1] for f in os.listdir(OUT)); ok("música não apaga o vídeo", n == ["m4a", "mp3", "mp4", "wav"], n)
 p("baixar", {"url": "https://example.com/"}); I = esperar(); ok("erro traduzido", I[0]["erro"] == "Site ou link não suportado", I[0]["erro"])
-p("baixar", {"url": "https://download.blender.org/peach/bigbuckbunny_movies/big_buck_bunny_1080p_h264.mov", "tipo": "video"})
+p("baixar", {"url": f"http://127.0.0.1:{lento.server_address[1]}/lento.mp4", "tipo": "video"})
 for _ in range(60):
     i = est()["itens"][0]
     if i["estado"] == "baixando" and i["pct"] > 0: break
     time.sleep(.5)
 p("acao", {"acao": "remover", "id": i["id"]}); time.sleep(3)
 vivos = subprocess.run(["pgrep", "-f", "yt_dlp"], capture_output=True, text=True).stdout.split()
-ok("cancelar", i["pct"] > 0 and not vivos and not os.listdir(D + "/tmp"), f"{i['pct']}% {vivos}")
+ok("cancelar", i["pct"] > 0 and not vivos and not os.listdir(D + "/tmp"), f"{i['estado']} {i['pct']}% {i['erro']} {vivos}")
 try: p("ajustes", {}) and u.urlopen(u.Request(B + "/api/ajustes", b"{}", {"X-Token": "x"})); ok("acesso sem senha", False)
 except u.HTTPError as e: ok("acesso sem senha recusado", e.code == 403)
 r = p("atualizar"); ok("atualizar motor", "ok" in r and os.path.isdir(D + "/motor/yt_dlp"), r)

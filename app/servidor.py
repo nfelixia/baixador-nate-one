@@ -225,7 +225,7 @@ def analisar(url):
 
 def argumentos(it, tmp):
     a = base() + ["--newline", "--progress", "--no-simulate", "--no-quiet", "--windows-filenames", "--retries", "5", "--fragment-retries", "5",
-                  "--concurrent-fragments", "4", "-P", "home:" + it["pasta"], "-P", "temp:" + str(tmp),
+                  "--concurrent-fragments", "4", "-P", "home:" + (it["pasta"] if it["tipo"] == "video" else str(tmp / "pronto")), "-P", "temp:" + str(tmp),
                   "--progress-template", "download:@@P%(progress.{status,downloaded_bytes,total_bytes,total_bytes_estimate,speed,eta,fragment_index,fragment_count})j@@%(info.vcodec)s@@%(info.acodec)s",
                   "--print", "before_dl:@@I%(.{title,thumbnail,duration,extractor_key,width,height,playlist_index,n_entries,playlist_title})j",
                   "--print", "after_move:@@F%(filepath)j"]
@@ -293,7 +293,10 @@ def baixar(it):
                     nome_lista = d.get("playlist_title")
                 avisar()
             elif linha.startswith("@@F"):
-                it["arquivo"] = json.loads(linha[3:])
+                arq = json.loads(linha[3:])
+                if it["tipo"] != "video":  # extraída à parte: na pasta, o yt-dlp reaproveitaria e apagaria um arquivo já baixado
+                    arq = shutil.move(arq, os.path.join(it["pasta"], os.path.basename(arq)))
+                it["arquivo"] = arq
                 it["qtd"] = it.get("qtd", 0) + 1
             elif re.match(r"\[(Merger|ExtractAudio|VideoRemuxer|EmbedThumbnail|Metadata)\]", linha):
                 it.update(estado="convertendo", vel=None, eta=None)
